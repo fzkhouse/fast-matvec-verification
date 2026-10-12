@@ -31,7 +31,7 @@ def mul(a, b, q):
     return out
 
 def write_grid(path, q, n, rows, cols, polys):
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(f"{q} {n} {rows} {cols}\n")
         for p in polys:
             f.write(" ".join(map(str, p)) + "\n")
@@ -68,7 +68,7 @@ def generate(args):
     write_grid(os.path.join(args.out, "A.txt"), q, n, k, l, A)
     write_grid(os.path.join(args.out, "z.txt"), q, n, args.rows, l, z)
     write_grid(os.path.join(args.out, "u.txt"), q, n, args.rows, k, u)
-    with open(os.path.join(args.out, "meta.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(args.out, "meta.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(f"scheme={args.scheme}\nrows={args.rows}\nseed={args.seed}\n")
     print(f"generated scheme={args.scheme} rows={args.rows} seed={args.seed} out={args.out}")
 

@@ -27,9 +27,13 @@ schemes:
   dilithium5   paper q=8380417,n=256,K=8,L=7
   rpt          paper dimensions: 512,2048,4096,8192
 
-Large fixtures are intentionally not committed. --data-root identifies an
-explicit generated/downloaded fixture directory; no private absolute path is
-embedded in this script.
+--data-root must contain the matching .txt files directly. See README.md for
+the filenames of each scheme and data/examples/README.md for the file format.
+Included example (no external dataset required):
+  ./run.sh --scheme dilithium5 --impl both --rows 8 --runs 1 \
+    --data-root ./data/examples/dilithium5
+
+Large fixtures are external; the small example fixture is committed.
 EOF
 }
 

@@ -70,6 +70,10 @@ def command_for(scheme: str, implementation: str, files):
 
 def parse(stdout: str):
     passed = "result=PASS" in stdout or "Falcon-native matvec-eq: PASS" in stdout
+    if "scheme=rpt " in stdout:
+        # RPT's result=PASS means the computation completed, even on rejection.
+        # A successful benchmark fixture must also satisfy the verifier.
+        passed = passed and "decision=ACCEPT" in stdout
     t = re.search(r"(?:compute_time|time_matvec_eq|time)=([0-9.]+)", stdout)
     c = re.search(r"(?:compute_cycles|cycles_matvec_eq|cycles)=([0-9]+)", stdout)
     kl = re.search(r"\bK=([0-9]+)\s+L=([0-9]+)", stdout)
@@ -93,7 +97,7 @@ def main():
     rows_list = [int(x) for x in args.rows.split(",")]
     implementations = ["reference", "baseline"] if args.impl == "both" else [args.impl]
     with args.out.open("w", newline="", encoding="utf-8") as out:
-        writer = csv.writer(out)
+        writer = csv.writer(out, lineterminator="\n")
         writer.writerow(["scheme", "implementation", "rows", "K", "L", "runs", "pass_count", "median_time_s", "mean_time_s", "stddev_time_s", "median_cycles", "mean_cycles"])
         for rows in rows_list:
             files = files_for(args.scheme, args.data_root, rows)

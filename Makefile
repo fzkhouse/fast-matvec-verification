@@ -10,7 +10,7 @@ CFLAGS += -mavx2
 endif
 
 .PHONY: all clean test
-all: build/falcon-reference build/falcon-baseline build/kyber-reference build/kyber-baseline build/dilithium-reference build/dilithium-baseline build/dilithium5-gen build/dilithium2-reference build/dilithium2-baseline build/dilithium2-gen build/rpt-reference build/rpt-baseline
+all: build/falcon-reference build/falcon-baseline build/kyber-reference build/kyber-baseline build/kyber-gen build/dilithium-reference build/dilithium-baseline build/dilithium5-gen build/dilithium2-reference build/dilithium2-baseline build/dilithium2-gen build/rpt-reference build/rpt-baseline
 
 build:
 	mkdir -p build
@@ -47,6 +47,10 @@ build/kyber-reference: reference/kyber/main_kyber512.c reference/kyber/brlt_core
 # This is the unmodified native baseline selected by the original AC26 script.
 build/kyber-baseline: baseline/kyber/bench_kyber_native_mv.c $(KYBER_CORE) | build
 	$(CC) $(KYBER_FLAGS) -I$(KYBER_DIR) -I$(KYBER_DIR)/keccak4x -o $@ baseline/kyber/bench_kyber_native_mv.c $(KYBER_CORE) -lm
+
+# AC26's native-NTT fixture generator, retaining only text output.
+build/kyber-gen: data/generator/kyber_gen.c $(KYBER_CORE) | build
+	$(CC) $(KYBER_FLAGS) -I$(KYBER_DIR) -I$(KYBER_DIR)/keccak4x -o $@ data/generator/kyber_gen.c $(KYBER_CORE) -lm
 
 DILITHIUM_DIR = third_party/dilithium5
 DILITHIUM_INCLUDES = -Ireference/dilithium -I$(DILITHIUM_DIR)

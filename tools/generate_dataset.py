@@ -131,7 +131,7 @@ def vec_to_monty_12289(v: List[int]) -> List[int]:
 
 def write_grid(path: str, q: int, n: int, rows: int, cols: int, polys: List[List[int]]) -> None:
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(f"{q} {n} {rows} {cols}\n")
         idx = 0
         for _ in range(rows):
@@ -396,7 +396,7 @@ def gen_table(args):
                 lines.append(" ".join(map(str, acc)))
 
     os.makedirs(os.path.dirname(args.table) or ".", exist_ok=True)
-    with open(args.table, "w", encoding="utf-8") as f:
+    with open(args.table, "w", encoding="utf-8", newline="\n") as f:
         f.write(f"{q} {n} {new_R} {T} {K} {L}\n")
         if old_body:
             f.write(old_body)

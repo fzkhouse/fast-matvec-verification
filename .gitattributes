@@ -1,0 +1,3 @@
+# Keep both repository blobs and Windows checkouts in Unix text format.
+* text=auto eol=lf
+*.pdf -text
