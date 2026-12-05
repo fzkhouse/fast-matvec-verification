@@ -58,9 +58,9 @@ For Dilithium-2 use `build/dilithium2-gen` and `--scheme dilithium2` with a
 separate data root. `data/generator.py` is a generic relation-format utility;
 its `A.txt`, `z.txt`, `u.txt` output is not a complete fixture set for `run.sh`.
 
-## RPT example data root
+## RP Test example data root
 
-`rpt/` contains a complete eight-dimensional synthetic RPT relation:
+`rpt/` contains a complete eight-dimensional synthetic RP Test relation:
 
 ```sh
 ./run.sh --scheme rpt --impl both --rows 8 --runs 1 \
@@ -78,5 +78,5 @@ python3 tools/generate_fixtures.py --scheme rpt --rows 8 \
   --out data/generated/rpt-example
 ```
 
-`--rows` means vector dimension for RPT. These small-integer examples test
+`--rows` means vector dimension for RP Test. These small-integer examples test
 arithmetic and file loading, not the paper's input distribution or timings.

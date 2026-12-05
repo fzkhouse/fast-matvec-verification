@@ -1,4 +1,7 @@
-#include "brlt_core.h"
+/* RL Test (random linearisation), Dilithium parameter settings.
+ * Historical RLT/brlt identifiers refer to the same RL Test; see README.md.
+ */
+#include "rl_test.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -4,7 +4,7 @@
 #include <time.h>
 #include <string.h>
 #include <x86intrin.h>  // for __rdtsc
-#include "brlt_core.h"
+#include "rl_test.h"
 
 static inline uint64_t now_ns(void) {
     struct timespec ts;

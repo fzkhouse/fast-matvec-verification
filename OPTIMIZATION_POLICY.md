@@ -1,6 +1,6 @@
 # Public optimization policy
 
-The benchmark starts from the complete, readable RLT algorithm and compares it
+The benchmark starts from the complete, readable RL Test algorithm and compares it
 with the exact baseline sources listed in `PROVENANCE.md`.  A baseline is never
 weakened, replaced, or configured differently to improve a comparison.
 

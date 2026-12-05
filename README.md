@@ -18,21 +18,95 @@ Dilithium-5 `.txt` fixture set is shipped in `data/examples/dilithium5/`;
 see [the example data-root guide](data/examples/README.md). Every benchmark
 command takes an explicit `--data-root` pointing to its matching fixture set.
 
+## Test names used in the paper and artifact
+
+The documentation uses the paper's names, **RL Test** and **RP Test**.
+Earlier artifact versions used the following abbreviations for the same tests:
+
+| Paper name | Meaning | Historical artifact names and identifiers | Current source filename |
+| --- | --- | --- | --- |
+| RL Test | Random linearisation test | `RLT`, `rlt`, `brlt`, `brlt_*` | `rl_test.c` in each of `reference/falcon/`, `reference/kyber/`, and `reference/dilithium/` |
+| RP Test | Random projection test | `RPT`, `rpt`, `RPT_REFERENCE` | `reference/rpt/rp_test.c` |
+
+The historical `brlt` prefix identifies the batched RL Test implementation;
+it does not denote an additional test. Internal C/assembly identifiers retain
+these prefixes for source provenance. Existing command-line scheme names,
+binary names, and CSV fields are retained; for example, `--scheme rpt` selects
+the RP Test. For every scheme, `--impl reference` selects the corresponding
+test, `--impl baseline` selects its direct comparison, and `--impl both` runs
+both paths.
+
 ## Contents and paper correspondence
 
-- `reference/` contains the released RLT and RPT reference implementations.
-- `baseline/` contains experiment-specific direct verification baselines.
-- `third_party/` contains the upstream Falcon, Kyber, and Dilithium components
-  linked by the experiment programs.
-- `bench/` and `run.sh` contain benchmark orchestration and CSV summarization.
-- `configs/paper.toml` records the grid associated with Table 4 of the paper;
-  its dimension sweep also records the 1024-dimensional settings associated
-  with Table 2.
-- `tests/` contains the release smoke test.
+| Path | Contents and role |
+| --- | --- |
+| [reference/](reference/) | RL Test implementations for **Falcon, Kyber, and Dilithium**, plus the RP Test in `reference/rpt/`. Exact sources and parameter settings are listed below. |
+| [baseline/](baseline/) | Direct matrix-vector verification baselines for Kyber and Dilithium. The Falcon baseline is in `third_party/falcon512avx2/bench_matvec_falcon_native.c`; the RP Test's direct baseline is a compile-time branch of `reference/rpt/rp_test.c`. |
+| [third_party/](third_party/README.md) | Bundled upstream Falcon, Kyber, and Dilithium arithmetic and their licenses, linked by the released programs. |
+| [bench/](bench/) | `paper_bench.py` selects binaries and fixture filenames, runs benchmarks, and summarizes timings in CSV; `benchmark.sh` wraps `run.sh` using environment variables. |
+| [configs/](configs/) | Six RL Test parameter descriptions and `paper.toml`, which records the Table 4 comparison grid and the Table 2 dimension sweep. These are descriptive records; `run.sh` takes explicit arguments rather than loading TOML files. |
+| [data/](data/) | `examples/dilithium5/` and `examples/rpt/` contain shipped small fixtures; `generator/` contains native Kyber/Dilithium C generators. `generator.py` is an auxiliary generic relation generator whose output is not a complete `run.sh` fixture set. See [the data guide](data/examples/README.md). |
+| [tools/](tools/) | `generate_fixtures.py` creates complete fixtures for all released settings; `generate_dataset.py` supplies Falcon relation/table generation; `check_line_endings.py` checks text-file LF format. |
+| [tests/](tests/) | Release smoke checks for all six RL Test settings, the shipped Dilithium example, RP Test acceptance/rejection, benchmark success accounting, and LF format. |
+| [probability_calculation_python/](probability_calculation_python/) | Auxiliary probability-bound scripts and `norm_distribution_analysis.pdf`; described below. |
+| [src/](src/) | Auxiliary portable schoolbook relation checker (`verify.c`). It is not built by the released Makefile or used for paper benchmark comparisons; the released test implementations are in `reference/`. |
+| [Makefile](Makefile), [run.sh](run.sh) | Build/test targets and the unified benchmark entry point. |
+| `build/`, `data/generated/`, `results/` | Generated binaries, local fixtures, and benchmark CSV outputs. These directories are ignored by Git and are not part of the source release. |
+| [PROVENANCE.md](PROVENANCE.md), [OPTIMIZATION_POLICY.md](OPTIMIZATION_POLICY.md) | Source history, baseline mapping, filename changes, and the public implementation's optimization policy. |
+| [LICENSE](LICENSE), [NOTICE](NOTICE) | Project licensing and third-party notices. `.gitattributes`, `.editorconfig`, and `.gitignore` control text format and generated-file exclusions. |
 
-The detailed mapping from released sources to the original experiment tree is
-in `PROVENANCE.md`. `OPTIMIZATION_POLICY.md` describes which optimizations are
-included in the public reference implementation.
+### RL Test: parameter settings and source entry points
+
+For the polynomial relation `u = A*z`, `q` is the modulus, `n` is the
+polynomial degree, and `A` has `K` rows and `L` columns of polynomials.
+`--rows` is the number of relations in the batch. Each row below selects the
+RL Test with `--impl reference`:
+
+| `--scheme` | q | n | K | L | RL Test source | Binary under `build/` | Parameter record |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `falcon512` | 12289 | 512 | 1 | 1 | [falcon/rl_test.c](reference/falcon/rl_test.c) | `falcon-reference` | [falcon512.toml](configs/falcon512.toml) |
+| `falcon1024` | 12289 | 512 | 2 | 2 | [falcon/rl_test.c](reference/falcon/rl_test.c) | `falcon-reference` | [falcon1024.toml](configs/falcon1024.toml) |
+| `kyber512` | 3329 | 256 | 5 | 9 | [kyber/rl_test.c](reference/kyber/rl_test.c), driver `main_kyber512.c` | `kyber-reference` | [kyber512.toml](configs/kyber512.toml) |
+| `kyber1024` | 3329 | 256 | 4 | 4 | [kyber/rl_test.c](reference/kyber/rl_test.c), driver `main_kyber512.c` | `kyber-reference` | [kyber1024.toml](configs/kyber1024.toml) |
+| `dilithium2` | 8380417 | 256 | 4 | 4 | [dilithium/rl_test.c](reference/dilithium/rl_test.c), driver `main_dilithium.c` | `dilithium2-reference` (`DILITHIUM_MODE=2`) | [dilithium2.toml](configs/dilithium2.toml) |
+| `dilithium5` | 8380417 | 256 | 8 | 7 | [dilithium/rl_test.c](reference/dilithium/rl_test.c), driver `main_dilithium.c` | `dilithium-reference` (`DILITHIUM_MODE=5`) | [dilithium5.toml](configs/dilithium5.toml) |
+
+These are the artifact's experiment labels and matrix shapes. In particular,
+`kyber512` uses the paper's `K=5, L=9` shape, and `falcon1024` denotes the
+flattened dimension `K*n = 2*512 = 1024`, not the Falcon-1024 signature
+parameter set. Both Falcon settings share one binary, which reads `K` and `L`
+from the matching fixture headers; both Kyber settings also share one binary.
+The complete-fixture generator uses `R=22, T=128` for Falcon and `R=19, T=256`
+for Kyber and Dilithium, where `R` is the table's number of precomputed rows
+and `T` is the bucket count.
+
+The Table 4 grid in `configs/paper.toml` lists batch sizes for `falcon512`,
+`kyber512`, and `dilithium5`, plus the RP Test dimensions below. Its Table 2
+dimension sweep fixes 3000 relations and flattened dimension 1024; the
+corresponding released settings are `kyber1024` (q=3329), `falcon1024`
+(q=12289), and `dilithium2` (q=8380417).
+
+**Falcon's RL Test is included.** In earlier versions it was in
+`reference/falcon/main.c`, with the core function `brlt_common_poly_ws()`
+and the batching routine `bucket_poly_lazy()`. That file is now named
+`reference/falcon/rl_test.c` to make it discoverable alongside the Kyber and
+Dilithium RL Test sources. Its `main()` loads the offline table and invokes
+the online test; `ntt.c` and `poly.c` provide supporting arithmetic.
+
+### RP Test: parameters and source entry point
+
+`--scheme rpt --impl reference` runs [reference/rpt/rp_test.c](reference/rpt/rp_test.c),
+compiled as `build/rpt-reference` with `RPT_REFERENCE=1`.
+The same source compiled with `RPT_REFERENCE=0` produces `build/rpt-baseline`,
+which directly computes `B*z-u`. The RP Test computes `C*u-rho*z`, with the
+offline matrix `rho=C*B`.
+
+[configs/paper.toml](configs/paper.toml) records vector dimensions
+`d = 512, 2048, 4096, 8192` and bound `50`. The released fixture generator uses
+`B` of shape `d` by `d` and `C` and `rho` of shape `337` by `d`.
+For this test, `--rows` selects `d`, and the benchmark wrapper passes bound
+`50`. The shipped example uses `d=8`. These are integer matrix/vector inputs,
+separate from the six polynomial RL Test parameter settings above.
 
 ## Platform and dependencies
 
@@ -110,7 +184,7 @@ directory tree, and commands to generate another complete dataset.
 ## Generate and run Falcon, Kyber, or Dilithium fixtures
 
 The released sources can generate complete, matching text datasets for all six
-RLT settings without the original private experiment directory:
+RL Test settings without the original private experiment directory:
 `falcon512`, `falcon1024`, `kyber512`, `kyber1024`, `dilithium2`, `dilithium5`.
 For example:
 
@@ -138,9 +212,9 @@ n=512, K=L=2, as documented in `configs/falcon1024.toml`.
 `make test` generates small fixtures and runs both implementations for all six
 settings, in addition to checking the shipped example and LF text format.
 
-## Generate and run an RPT example
+## Generate and run an RP Test example
 
-RPT can also generate a complete fixture set independently:
+RP Test can also generate a complete fixture set independently:
 
 ```sh
 python3 tools/generate_fixtures.py --scheme rpt --rows 8 \
@@ -149,7 +223,7 @@ python3 tools/generate_fixtures.py --scheme rpt --rows 8 \
   --data-root data/generated/rpt-example --out results/rpt-example.csv
 ```
 
-For RPT, the shared `--rows` option selects vector dimension d, not the number
+For RP Test, the shared `--rows` option selects vector dimension d, not the number
 of batched polynomial relations. A shipped copy is also available at
 `data/examples/rpt/`. The generator constructs dense, small-integer B (d by d),
 z, u=B*z, C (337 by d), and rho=C*B. Both verification paths must report
@@ -162,7 +236,7 @@ they do not reproduce the paper's sampling distributions, probability claims,
 or timing tables. The pure-Python dense construction of rho costs O(337*d*d),
 so large dimensions can take substantial generation time and storage.
 `make test` checks valid-input acceptance, modified-input rejection, and that
-the benchmark does not count a rejected RPT fixture as successful.
+the benchmark does not count a rejected RP Test fixture as successful.
 
 ## Running with external fixtures
 
@@ -195,7 +269,7 @@ matrix. Renaming files from another scheme does not convert their format.
 Historical Dilithium files in the original experiment tree are not a matching
 set; regenerate them with the released Dilithium generator (see `PROVENANCE.md`).
 
-For example, with separately obtained RPT fixtures:
+For example, with separately obtained RP Test fixtures:
 
 ```sh
 ./run.sh --scheme rpt --impl both --rows 512,2048,4096,8192 \

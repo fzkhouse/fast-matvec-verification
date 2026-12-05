@@ -1,3 +1,6 @@
+/* RL Test (random linearisation), Falcon parameter settings.
+ * Historical RLT/brlt identifiers refer to the same RL Test; see README.md.
+ */
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>

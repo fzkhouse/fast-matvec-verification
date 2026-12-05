@@ -19,12 +19,14 @@ options:
   --out FILE                       default: results/NAME.csv
 
 schemes:
+  RL Test (random linearisation):
   falcon512    paper q=12289,n=512,K=L=1
   falcon1024   paper flattened dimension 1024: q=12289,n=512,K=L=2
   kyber512     paper q=3329,n=256,K=5,L=9
   kyber1024    q=3329,n=256,K=L=4
   dilithium2   q=8380417,n=256,K=L=4
   dilithium5   paper q=8380417,n=256,K=8,L=7
+  RP Test (random projection):
   rpt          paper dimensions: 512,2048,4096,8192
 
 --data-root must contain the matching .txt files directly. See README.md for

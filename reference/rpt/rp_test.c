@@ -1,3 +1,6 @@
+/* RP Test (random projection). Historical RPT identifiers are retained.
+ * RPT_REFERENCE selects the RP Test (1) or direct baseline (0); see README.md.
+ */
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>
 #include <inttypes.h>

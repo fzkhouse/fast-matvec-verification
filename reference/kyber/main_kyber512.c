@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <time.h>
 #include <math.h>
-#include "brlt_core.h"
+#include "rl_test.h"
 
 #if defined(__x86_64__) || defined(__i386__)
 static inline uint64_t now_cycles(void) {

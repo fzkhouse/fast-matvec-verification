@@ -71,7 +71,7 @@ def command_for(scheme: str, implementation: str, files):
 def parse(stdout: str):
     passed = "result=PASS" in stdout or "Falcon-native matvec-eq: PASS" in stdout
     if "scheme=rpt " in stdout:
-        # RPT's result=PASS means the computation completed, even on rejection.
+        # RP Test's result=PASS means computation completed, even on rejection.
         # A successful benchmark fixture must also satisfy the verifier.
         passed = passed and "decision=ACCEPT" in stdout
     t = re.search(r"(?:compute_time|time_matvec_eq|time)=([0-9.]+)", stdout)

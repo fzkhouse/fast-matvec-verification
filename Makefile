@@ -26,7 +26,7 @@ FALCON_CORE = $(FALCON_DIR)/codec.c $(FALCON_DIR)/common.c \
 build/falcon-baseline: $(FALCON_CORE) $(FALCON_DIR)/bench_matvec_falcon_native.c | build
 	$(CC) -O2 -mavx2 -std=c99 -I$(FALCON_DIR) -o $@ $(FALCON_CORE) $(FALCON_DIR)/bench_matvec_falcon_native.c
 
-FALCON_REFERENCE = reference/falcon/main.c reference/falcon/ntt.c reference/falcon/poly.c
+FALCON_REFERENCE = reference/falcon/rl_test.c reference/falcon/ntt.c reference/falcon/poly.c
 build/falcon-reference: $(FALCON_REFERENCE) | build
 	$(CC) -O3 -std=c11 -D_POSIX_C_SOURCE=200809L -mavx2 -Ireference/falcon -o $@ $(FALCON_REFERENCE) -lm
 
@@ -41,8 +41,8 @@ KYBER_REFERENCE_ASM = reference/kyber/accum_u32_avx2.S reference/kyber/accum_r_u
 KYBER_REFERENCE_FLAGS = -DKYBER_REFERENCE_USE_ASM=1
 endif
 
-build/kyber-reference: reference/kyber/main_kyber512.c reference/kyber/brlt_core.c reference/kyber/kyber_avx2_adapter.c $(KYBER_REFERENCE_ASM) $(KYBER_CORE) | build
-	$(CC) $(KYBER_FLAGS) $(KYBER_REFERENCE_FLAGS) $(KYBER_INCLUDES) -o $@ reference/kyber/main_kyber512.c reference/kyber/brlt_core.c reference/kyber/kyber_avx2_adapter.c $(KYBER_REFERENCE_ASM) $(KYBER_CORE) -lm
+build/kyber-reference: reference/kyber/main_kyber512.c reference/kyber/rl_test.c reference/kyber/kyber_avx2_adapter.c $(KYBER_REFERENCE_ASM) $(KYBER_CORE) | build
+	$(CC) $(KYBER_FLAGS) $(KYBER_REFERENCE_FLAGS) $(KYBER_INCLUDES) -o $@ reference/kyber/main_kyber512.c reference/kyber/rl_test.c reference/kyber/kyber_avx2_adapter.c $(KYBER_REFERENCE_ASM) $(KYBER_CORE) -lm
 
 # This is the unmodified native baseline selected by the original AC26 script.
 build/kyber-baseline: baseline/kyber/bench_kyber_native_mv.c $(KYBER_CORE) | build
@@ -58,8 +58,8 @@ DILITHIUM_CORE = $(DILITHIUM_DIR)/consts.c $(DILITHIUM_DIR)/ntt.S $(DILITHIUM_DI
 DILITHIUM_COMMON = reference/dilithium/poly.c reference/dilithium/io.c reference/dilithium/table.c
 DILITHIUM_FLAGS = -O3 -std=c11 -mavx2 -DDILITHIUM_MODE=5
 
-build/dilithium-reference: reference/dilithium/main_dilithium.c reference/dilithium/brlt_core.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE) | build
-	$(CC) $(DILITHIUM_FLAGS) $(DILITHIUM_INCLUDES) -o $@ reference/dilithium/main_dilithium.c reference/dilithium/brlt_core.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE)
+build/dilithium-reference: reference/dilithium/main_dilithium.c reference/dilithium/rl_test.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE) | build
+	$(CC) $(DILITHIUM_FLAGS) $(DILITHIUM_INCLUDES) -o $@ reference/dilithium/main_dilithium.c reference/dilithium/rl_test.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE)
 
 # `main_baseline.c` is copied verbatim from the baseline invoked by AC26.
 build/dilithium-baseline: baseline/dilithium/main_baseline.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE) | build
@@ -72,8 +72,8 @@ build/dilithium5-gen: data/generator/dilithium5_gen.c $(DILITHIUM_COMMON) $(DILI
 # this target selects the upstream Dilithium-2 constants without changing the
 # implementation or weakening its native baseline.
 DILITHIUM2_FLAGS = -O3 -std=c11 -mavx2 -DDILITHIUM_MODE=2
-build/dilithium2-reference: reference/dilithium/main_dilithium.c reference/dilithium/brlt_core.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE) | build
-	$(CC) $(DILITHIUM2_FLAGS) $(DILITHIUM_INCLUDES) -o $@ reference/dilithium/main_dilithium.c reference/dilithium/brlt_core.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE)
+build/dilithium2-reference: reference/dilithium/main_dilithium.c reference/dilithium/rl_test.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE) | build
+	$(CC) $(DILITHIUM2_FLAGS) $(DILITHIUM_INCLUDES) -o $@ reference/dilithium/main_dilithium.c reference/dilithium/rl_test.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE)
 
 build/dilithium2-baseline: baseline/dilithium/main_baseline.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE) | build
 	$(CC) $(DILITHIUM2_FLAGS) $(DILITHIUM_INCLUDES) -o $@ baseline/dilithium/main_baseline.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE)
@@ -82,11 +82,11 @@ build/dilithium2-gen: data/generator/dilithium5_gen.c $(DILITHIUM_COMMON) $(DILI
 	$(CC) $(DILITHIUM2_FLAGS) $(DILITHIUM_INCLUDES) -o $@ data/generator/dilithium5_gen.c $(DILITHIUM_COMMON) $(DILITHIUM_CORE)
 
 RPT_FLAGS = -O3 -std=c11 -mavx2
-build/rpt-reference: reference/rpt/rpt_verify.c | build
-	$(CC) $(RPT_FLAGS) -DRPT_REFERENCE=1 -o $@ reference/rpt/rpt_verify.c
+build/rpt-reference: reference/rpt/rp_test.c | build
+	$(CC) $(RPT_FLAGS) -DRPT_REFERENCE=1 -o $@ reference/rpt/rp_test.c
 
-build/rpt-baseline: reference/rpt/rpt_verify.c | build
-	$(CC) $(RPT_FLAGS) -DRPT_REFERENCE=0 -o $@ reference/rpt/rpt_verify.c
+build/rpt-baseline: reference/rpt/rp_test.c | build
+	$(CC) $(RPT_FLAGS) -DRPT_REFERENCE=0 -o $@ reference/rpt/rp_test.c
 
 test: all
 	./tests/test.sh

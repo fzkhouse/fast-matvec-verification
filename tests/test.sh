@@ -71,7 +71,7 @@ assert all(row["scheme"] == sys.argv[2] and row["rows"] == "8"
 PY
   echo "$scheme: generated fixtures passed reference and baseline"
 done
-# RPT reports computation success even when rejecting: test actual decisions.
+# RP Test reports computation success even when rejecting: test actual decisions.
 for bin in rpt-reference rpt-baseline; do
   data="$TMPDIR_TEST/generated-rpt"
   "$ROOT/build/$bin" "$data/mat_B_8.txt" "$data/vec_zu_8.txt" \
@@ -93,8 +93,8 @@ for bin in rpt-reference rpt-baseline; do
 done
 if "$ROOT/run.sh" --scheme rpt --impl both --rows 8 --runs 1 \
     --data-root "$data" --out "$TMPDIR_TEST/rpt-rejected.csv" >/dev/null 2>&1; then
-  echo "RPT rejected input must not be counted as a successful benchmark" >&2
+  echo "RP Test rejected input must not be counted as a successful benchmark" >&2
   exit 1
 fi
-echo "RPT valid/modified-input decisions passed"
+echo "RP Test valid/modified-input decisions passed"
 echo "published binaries and Dilithium-2/-5 fixtures passed"
